@@ -100,5 +100,9 @@
   "Black market bottom order": "Return order (top to bottom)",
   "Black market move up": "Move up",
   "Black market move down": "Move down",
-  "Black market purchased": "Purchased cards"
+  "Black market purchased": "Purchased cards",
+  "Kingdom limits": "Kingdom limits",
+  "Maximum sets per kingdom": "Maximum expansions per kingdom (0 = unlimited)",
+  "Maximum promo cards per kingdom": "Maximum promo cards per kingdom",
+  "Kingdom limits help": "Each kingdom uses at most this many non-promo expansions, including the base set. Promo cards are limited separately. Set limit 0 means unlimited; promo limit 0 means no promo cards."
 }

@@ -5,6 +5,10 @@ import { useSettingsStore } from '@/pinia/settings-store';
 import { RANDOMIZATION_CONSTRAINT_USE } from '@/settings/Settings-value';
 import { DEFAULT_BLACK_MARKET_OPTIONS } from './black-market';
 import type { BlackMarketOptions } from './black-market';
+import {
+  DEFAULT_MAX_SETS_PER_KINGDOM,
+  DEFAULT_MAX_PROMO_CARDS_PER_KINGDOM,
+} from './kingdom-limits';
 
 export class RandomizerOptions {
   constructor(
@@ -30,7 +34,9 @@ export class RandomizerOptions {
     readonly approachingArmyCardId: string | null,
     readonly useAlchemyRecommendation: boolean,
     readonly blackMarketOptions: BlackMarketOptions = DEFAULT_BLACK_MARKET_OPTIONS,
-    readonly cardWeights: ReadonlyMap<string, number> = new Map(),) {
+    readonly cardWeights: ReadonlyMap<string, number> = new Map(),
+    readonly maxSetsPerKingdom: number | null = DEFAULT_MAX_SETS_PER_KINGDOM,
+    readonly maxPromoCardsPerKingdom: number | null = DEFAULT_MAX_PROMO_CARDS_PER_KINGDOM,) {
     this.excludeCardIds = initializeExcludedCardIds(setIds, excludeCardIds);
   }
 }
@@ -71,6 +77,8 @@ export class RandomizerOptionsBuilder {
   useAlchemyRecommendation = true;
   blackMarketOptions: BlackMarketOptions = { ...DEFAULT_BLACK_MARKET_OPTIONS };
   cardWeights: ReadonlyMap<string, number> = new Map();
+  maxSetsPerKingdom: number | null = DEFAULT_MAX_SETS_PER_KINGDOM;
+  maxPromoCardsPerKingdom: number | null = DEFAULT_MAX_PROMO_CARDS_PER_KINGDOM;
 
   setSetIds(setIds: SetId[]) {
     this.setIds = setIds;
@@ -187,6 +195,16 @@ export class RandomizerOptionsBuilder {
     return this;
   }
 
+  setMaxSetsPerKingdom(maxSetsPerKingdom: number | null) {
+    this.maxSetsPerKingdom = maxSetsPerKingdom;
+    return this;
+  }
+
+  setMaxPromoCardsPerKingdom(maxPromoCardsPerKingdom: number | null) {
+    this.maxPromoCardsPerKingdom = maxPromoCardsPerKingdom;
+    return this;
+  }
+
   build() {
     return new RandomizerOptions(
         this.setIds,
@@ -211,6 +229,8 @@ export class RandomizerOptionsBuilder {
         this.approachingArmyCardId,
         this.useAlchemyRecommendation,
         this.blackMarketOptions,
-        this.cardWeights);
+        this.cardWeights,
+        this.maxSetsPerKingdom,
+        this.maxPromoCardsPerKingdom);
   }
 }

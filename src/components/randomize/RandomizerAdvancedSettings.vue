@@ -1,5 +1,20 @@
 <template>
   <div>
+    <div class="sidebar-content-title">{{ $t('Kingdom limits') }}</div>
+    <div class="option advanced-number-grid">
+      <label>
+        {{ $t('Maximum sets per kingdom') }}
+        <input v-model.number="maxSetsPerKingdom" type="number" min="0" step="1"
+          aria-label="Maximum sets per kingdom">
+      </label>
+      <label>
+        {{ $t('Maximum promo cards per kingdom') }}
+        <input v-model.number="maxPromoCardsPerKingdom" type="number" min="0" step="1"
+          aria-label="Maximum promo cards per kingdom">
+      </label>
+    </div>
+    <div class="option advanced-help">{{ $t('Kingdom limits help') }}</div>
+
     <div class="sidebar-content-title">{{ $t('Played card weighting') }}</div>
     <div class="option">
       <label class="checkbox" :title="$t('Played card weighting help')">
@@ -64,6 +79,14 @@ export default defineComponent({
       randomizerStore.UPDATE_SETTINGS({ randomizerSettings: params });
     };
 
+    const maxSetsPerKingdom = computed<number>({
+      get: () => settings.value.maxSetsPerKingdom,
+      set: (value) => update({ maxSetsPerKingdom: value }),
+    });
+    const maxPromoCardsPerKingdom = computed<number>({
+      get: () => settings.value.maxPromoCardsPerKingdom,
+      set: (value) => update({ maxPromoCardsPerKingdom: value }),
+    });
     const usePlayedCardWeighting = computed<boolean>({
       get: () => settings.value.usePlayedCardWeighting,
       set: (value) => update({ usePlayedCardWeighting: value }),
@@ -101,6 +124,8 @@ export default defineComponent({
     });
 
     return {
+      maxSetsPerKingdom,
+      maxPromoCardsPerKingdom,
       usePlayedCardWeighting,
       playedCardInitialWeight,
       playedCardWeightIncrement,

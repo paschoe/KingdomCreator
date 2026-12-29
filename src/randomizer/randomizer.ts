@@ -28,6 +28,13 @@ import { TypeSupplyBan } from './type-supply-ban';
 import { TypeSupplyRequirement } from './type-supply-requirement';
 import { getRandomInt, getRandomInts, selectRandomN } from '@/utils/rand';
 import { generateBlackMarketDeck } from './black-market';
+import {
+  countPromoCards,
+  DEFAULT_MAX_PROMO_CARDS_PER_KINGDOM,
+  isPromoCard,
+  selectKingdomSetIds,
+  selectPromoCardIds,
+} from './kingdom-limits';
 import { Way } from '@/dominion/way';
 import { Ally } from '@/dominion/ally';
 import { Trait } from '@/dominion/trait';
@@ -66,10 +73,11 @@ let ExcludedCardIds : string[] = [];
 
 export class Randomizer {
   static createKingdom(randomizerOptions: RandomizerOptions): Kingdom {
-    const supply = this.createSupplyWithRetries(randomizerOptions);
+    const setIds = this.getKingdomSetIds(randomizerOptions);
+    const supply = this.createSupplyWithRetries(randomizerOptions, setIds);
     console.info('[Randomizer - createKingdom]: final supplies selected', supply.supplyCards.map(c=>c.id));
-    this.storeSetToUse(randomizerOptions.setIds)
-    const addons = this.getAddons(randomizerOptions.setIds);
+    this.storeSetToUse(setIds)
+    const addons = this.getAddons(setIds, this.getRemainingPromoCardLimit(supply, randomizerOptions));
     console.info('[Randomizer - createKingdom]: radomized addons', addons.events.map(c=>c.id), addons.landmarks.map(c=>c.id), addons.projects.map(c=>c.id), addons.ways.map(c=>c.id), addons.traits.map(c=>c.id));
     const boons = this.getRandomBoons(supply, []);
     const ally = this.getRandomAlly(supply);
@@ -79,7 +87,7 @@ export class Randomizer {
     const adjustedSupplyCards = this.adjustSupplyBasedOnAddons(supply, addons, 
       new Kingdom(0, new Supply([], null, null, null, null, null, null, [], Replacements.empty()),
           [], [], [], [], [], null, null, [], new KingdomMetadata(false, false)));
-    const metadata = this.getMetadata(randomizerOptions.setIds);
+    const metadata = this.getMetadata(setIds);
     const kingdom = new Kingdom(
       Date.now(),          /* id: number,  */
       adjustedSupplyCards, /* supply: Supply, */
@@ -92,10 +100,14 @@ export class Randomizer {
       prophecy,            /* prophecy: Propehcy | null, */
       addons.traits,       /* Traits: Trait */
       metadata);           /* metadata: Metadata */
-    return this.withBlackMarket(kingdom, randomizerOptions);
+    return this.withBlackMarket(kingdom, randomizerOptions, setIds);
   }
 
-  static withBlackMarket(kingdom: Kingdom, randomizerOptions: RandomizerOptions): Kingdom {
+  static withBlackMarket(
+    kingdom: Kingdom,
+    randomizerOptions: RandomizerOptions,
+    setIds: SetId[] = randomizerOptions.setIds,
+  ): Kingdom {
     return new Kingdom(
       kingdom.id,
       kingdom.supply,
@@ -108,14 +120,18 @@ export class Randomizer {
       kingdom.prophecy,
       kingdom.traits,
       kingdom.metadata,
-      this.createBlackMarket(kingdom.supply, randomizerOptions),
+      this.createBlackMarket(kingdom.supply, randomizerOptions, setIds),
     );
   }
 
-  static createBlackMarket(supply: Supply, randomizerOptions: RandomizerOptions): SupplyCard[] {
+  static createBlackMarket(
+    supply: Supply,
+    randomizerOptions: RandomizerOptions,
+    setIds: SetId[] = randomizerOptions.setIds,
+  ): SupplyCard[] {
     const options = randomizerOptions.blackMarketOptions;
     const setsToUse = options.onlySelectedSets
-      ? Cards.filterSetsByAllowedSetIds(DominionSets.getAllSets(), randomizerOptions.setIds)
+      ? Cards.filterSetsByAllowedSetIds(DominionSets.getAllSets(), setIds)
       : DominionSets.getAllSets();
     const candidates = this.removeDuplicateCards(
       Cards.getAllSupplyCards(Cards.getAllCardsFromSets(setsToUse)),
@@ -129,6 +145,63 @@ export class Randomizer {
       randomizerOptions.excludeTypes,
       randomizerOptions.excludeCardIds,
     );
+  }
+
+  private static getRequiredCardIds(randomizerOptions: RandomizerOptions): string[] {
+    return [...new Set([
+      ...randomizerOptions.includeCardIds,
+      randomizerOptions.baneCardId,
+      randomizerOptions.ferrymanCardId,
+      randomizerOptions.mousewayCardId,
+      randomizerOptions.obeliskCardId,
+      randomizerOptions.riverboatCardId,
+      randomizerOptions.approachingArmyCardId,
+    ].filter((id): id is string => typeof id === 'string' && id.length > 0))];
+  }
+
+  private static getKingdomSetIds(randomizerOptions: RandomizerOptions): SetId[] {
+    const requiredSetIds = this.getRequiredCardIds(randomizerOptions)
+      .map((id) => DominionSets.getSupplyCardById(id).setId);
+    if (randomizerOptions.prioritizeSet) {
+      requiredSetIds.push(randomizerOptions.prioritizeSet);
+    }
+    if (RANDOMIZATION_CONSTRAINT_USE()) {
+      const settingsStore = useSettingsStore();
+      for (const setId of randomizerOptions.setIds) {
+        const constraints = settingsStore.getSetConstraints(setId);
+        if (constraints?.isSelected && (constraints.minCards ?? 0) > 0) {
+          requiredSetIds.push(setId);
+        }
+      }
+    }
+    return selectKingdomSetIds(
+      randomizerOptions.setIds,
+      randomizerOptions.maxSetsPerKingdom,
+      requiredSetIds,
+    );
+  }
+
+  private static getRemainingPromoCardLimit(
+    supply: Supply,
+    randomizerOptions: RandomizerOptions,
+  ): number | null {
+    const maxPromoCards = randomizerOptions.maxPromoCardsPerKingdom === undefined
+      ? DEFAULT_MAX_PROMO_CARDS_PER_KINGDOM
+      : randomizerOptions.maxPromoCardsPerKingdom;
+    if (maxPromoCards === null) {
+      return null;
+    }
+    const supplyCards = [
+      ...supply.supplyCards,
+      supply.baneCard,
+      supply.ferrymanCard,
+      supply.obeliskCard,
+      supply.mouseWay,
+      supply.riverboatCard,
+      supply.approachingArmyCard,
+      ...supply.traitsSupply,
+    ].filter((card): card is SupplyCard => card !== null);
+    return Math.max(0, maxPromoCards - countPromoCards(supplyCards));
   }
 
   static storeSetToUse(sets : SetId []) {
@@ -172,12 +245,15 @@ export class Randomizer {
     }
   }
 
-  static createSupplyWithRetries(randomizerOptions: RandomizerOptions): Supply {
+  static createSupplyWithRetries(
+    randomizerOptions: RandomizerOptions,
+    setIds: SetId[] = this.getKingdomSetIds(randomizerOptions),
+  ): Supply {
     let retries = MAX_RETRIES;
     let localError:string [] = []
     while (retries > 0) {
       try {
-        return this.createSupply(randomizerOptions);
+        return this.createSupply(randomizerOptions, setIds);
       } catch (error) {
         if (typeof error === 'object' && error !== null) {
           //console.log(`Error when trying to select cards: \n${error.toString()}`);
@@ -194,15 +270,39 @@ export class Randomizer {
     throw new Error("Failed to create Supply that satisfied all requirements.");
   }
 
-  static createSupply(randomizerOptions: RandomizerOptions): Supply {
+  static createSupply(
+    randomizerOptions: RandomizerOptions,
+    setIds: SetId[] = this.getKingdomSetIds(randomizerOptions),
+  ): Supply {
     console.info('[Randomizer - createSupply] Creating supply with options:', randomizerOptions);
     const allSupplyCards =
       Cards.getAllSupplyCards(Cards.getAllCardsFromSets(DominionSets.getAllSets()));
     const allSupplyCardsToUse =
       this.removeDuplicateCards(
-        allSupplyCards.filter(Cards.filterByIncludedSetIds(randomizerOptions.setIds)), []);
+        allSupplyCards.filter(Cards.filterByIncludedSetIds(setIds)), []);
     console.info('[Randomizer - createSupply] Candidate cards after set filtering:', allSupplyCardsToUse.map(c => c.id));
     let supplyBuilder = new SupplyBuilder(allSupplyCardsToUse, randomizerOptions.cardWeights);
+    const requiredCardIds = this.getRequiredCardIds(randomizerOptions);
+    const requiredCards = requiredCardIds.map((id) => DominionSets.getSupplyCardById(id));
+    const existingCards = randomizerOptions.includeCardIds
+      .map((id) => DominionSets.getSupplyCardById(id));
+    const promoCardIdsToAllow = selectPromoCardIds(
+      [...allSupplyCardsToUse, ...requiredCards],
+      randomizerOptions.maxPromoCardsPerKingdom,
+      requiredCardIds,
+      randomizerOptions.cardWeights,
+    );
+    if (promoCardIdsToAllow) {
+      const promoCardIdsToBan = [...new Set(
+        [...allSupplyCardsToUse, ...requiredCards]
+          .filter(isPromoCard)
+          .map((card) => card.id)
+          .filter((id) => !promoCardIdsToAllow.has(id)),
+      )];
+      if (promoCardIdsToBan.length) {
+        supplyBuilder.addBan(new CardSupplyBan(promoCardIdsToBan));
+      }
+    }
     // Set the bane card, the ferryman card, the mouseway card , the riverboat card
     //if supplyed in the options and remove it from the pool of 
     // available cards.
@@ -290,7 +390,7 @@ export class Randomizer {
     // 
     if (RANDOMIZATION_CONSTRAINT_USE()) {
       const settingsStore = useSettingsStore();
-      const dist = this.getConstraintsDistribution(randomizerOptions.setIds, settingsStore);
+      const dist = this.getConstraintsDistribution(setIds, settingsStore);
       for (const [setId, count] of dist.entries()) {
         if (count > 0) {
           console.info(`[Randomizer - createSupply] Adding constraint divider for set ${setId}: ${count} cards`);
@@ -307,7 +407,7 @@ export class Randomizer {
 
       // Add the Alchemy divider if "+3 Alchemy cards" is selected or
       // if Alchemy set is prioritized or randomly (1 chance out of number of sets)
-      if (this.shouldUseAlchemyDivider(randomizerOptions)) {
+      if (this.shouldUseAlchemyDivider(randomizerOptions, setIds)) {
         // Determine the number of Alchemy cards to use.
         const alchemyCardsToUse = this.getNumberOfAlchemyCardsToUse(randomizerOptions, remainingCards);
         console.info('[Randomizer - createSupply] Using Alchemy divider, number of cards:', alchemyCardsToUse);
@@ -315,7 +415,7 @@ export class Randomizer {
         remainingCards -= alchemyCardsToUse;
       }
       // if not banning all Alchemy cards to respect the recommendation 3 to 5 alchemy cards
-      else if (randomizerOptions.setIds.length > 1) {
+      else if (setIds.length > 1) {
         console.info('[Randomizer - createSupply] Ban all Alchemy sets');
         supplyBuilder.addBan(new SetSupplyBan([SetId.ALCHEMY]));
       }
@@ -329,8 +429,6 @@ export class Randomizer {
       supplyBuilder.addDivider(new CostSupplyDivider(HIGH_COST_CUT_OFF, highCardsInKingdom));
     }
 
-    const existingCards =
-      randomizerOptions.includeCardIds.map((id) => DominionSets.getSupplyCardById(id));
     console.info('[Randomizer - createSupply] build Supply With Retries, Cards to keep:', existingCards.map(c => c.id));
     console.info('[Randomizer - createSupply] supplyBuilder:', supplyBuilder);
     let supply = this.buildSupplyWithRetries(supplyBuilder, existingCards);
@@ -353,7 +451,7 @@ export class Randomizer {
     return supply;
   }
 
-  private static getAddons(setIds: SetId[]): Addons {
+  private static getAddons(setIds: SetId[], maxPromoCards: number | null = null): Addons {
     const setsToUse = Cards.filterSetsByAllowedSetIds(DominionSets.getAllSets(), setIds);
     // ajout des exclusions/
     const excludedCardIds = initializeExcludedCardIds(setIds, []);
@@ -366,6 +464,7 @@ export class Randomizer {
     const selectedAllies: Ally[] = [];
     const selectedTraits: Trait[] = [];
     const selectedProphecies: Prophecy[] = [];
+    const selectedPromoCardIds = new Set<string>();
 
     let safetyNet = 0;
     if (!FORCE_ADDONS_USE()) safetyNet = 49;
@@ -373,13 +472,20 @@ export class Randomizer {
     while(safetyNet<50)
     {
       safetyNet++;
-      const availableCards = cards.filter(card => !previousComplementarySelectedIds.includes(card.id));
+      const availableCards = cards.filter(card =>
+        !previousComplementarySelectedIds.includes(card.id)
+        && (maxPromoCards === null || !isPromoCard(card) || selectedPromoCardIds.size < maxPromoCards));
       const selectedCards = FORCE_ADDONS_USE() ? 
         this.selectRandomCards(availableCards.filter(card => (card instanceof Event)||(card instanceof Landmark)||
         (card instanceof Project)||(card instanceof Way)||(card instanceof Trait)), 2*MAX_ADDONS_IN_KINGDOM())
         : this.selectRandomCards(availableCards, 2*NUM_CARDS_IN_KINGDOM());
       console.info('[Randomizer - getAddons] Selected cards:', selectedCards.map(c => c.id));
       for (const card of selectedCards) {
+        if (maxPromoCards !== null && isPromoCard(card) && selectedPromoCardIds.size >= maxPromoCards) {
+          continue;
+        }
+        const previousAddonCount = selectedEvents.length + selectedLandmarks.length
+          + selectedProjects.length + selectedWays.length + selectedTraits.length;
         if (card instanceof Event) {
           if (selectedEvents.length < MAX_ADDONS_OF_TYPE(Addons_TYPE.EVENT)) 
             selectedEvents.push(card);
@@ -396,8 +502,12 @@ export class Randomizer {
           if (selectedTraits.length < MAX_ADDONS_OF_TYPE(Addons_TYPE.TRAIT)) 
             selectedTraits.push(card)
         }
-        if (selectedEvents.length + selectedLandmarks.length + selectedProjects.length
-              + selectedWays.length + selectedTraits.length == MAX_ADDONS_IN_KINGDOM()) {
+        const currentAddonCount = selectedEvents.length + selectedLandmarks.length
+          + selectedProjects.length + selectedWays.length + selectedTraits.length;
+        if (currentAddonCount > previousAddonCount && isPromoCard(card)) {
+          selectedPromoCardIds.add(card.id);
+        }
+        if (currentAddonCount == MAX_ADDONS_IN_KINGDOM()) {
           break; 
         }
       }
@@ -615,15 +725,18 @@ export class Randomizer {
     return selectedCards;
   }
 
-  private static shouldUseAlchemyDivider(randomizerOptions: RandomizerOptions) {
+  private static shouldUseAlchemyDivider(
+    randomizerOptions: RandomizerOptions,
+    setIds: SetId[] = randomizerOptions.setIds,
+  ) {
     // Don't use the divider if Alchemy is the only selected set.
-    if (randomizerOptions.setIds.length == 1) {
+    if (setIds.length == 1) {
       return false;
     }
     if (randomizerOptions.prioritizeSet == SetId.ALCHEMY) {
       return true;
     }
-    if (randomizerOptions.setIds.indexOf(SetId.ALCHEMY) == -1) {
+    if (setIds.indexOf(SetId.ALCHEMY) == -1) {
       return false;
     }
     // Now Alchemy Set is selected, but not prioritized.
@@ -634,13 +747,13 @@ export class Randomizer {
       return true;
     }
     
-    if (randomizerOptions.setIds.length < 3) {
+    if (setIds.length < 3) {
       // use the divider if there are less than 3 sets.
       return true;
     }
     // Use the divider randomly if there are at least 3 sets. 
     // Randomly use the divider with a probability of 1 / number of sets.
-    const useRandomly = !getRandomInt(0, randomizerOptions.setIds.length);
+    const useRandomly = !getRandomInt(0, setIds.length);
     return useRandomly;
   }
 

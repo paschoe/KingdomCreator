@@ -244,9 +244,6 @@ export default defineComponent({
           if (kingdom.supply?.traitsSupply) {
             allCards.push(...kingdom.supply.traitsSupply);
           }
-          if (kingdom.blackMarketCards) {
-            allCards.push(...kingdom.blackMarketCards);
-          }
           if (kingdom.events) allCards.push(...kingdom.events);
           if (kingdom.landmarks) allCards.push(...kingdom.landmarks);
           if (kingdom.projects) allCards.push(...kingdom.projects);

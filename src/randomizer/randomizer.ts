@@ -27,8 +27,7 @@ import { SupplyDivisions } from './supply-divisions';
 import { TypeSupplyBan } from './type-supply-ban';
 import { TypeSupplyRequirement } from './type-supply-requirement';
 import { getRandomInt, getRandomInts, selectRandomN } from '@/utils/rand';
-import { selectBlackMarketCards } from './black-market';
-import { getSupplyCardIds } from '@/utils/kingdom-cards';
+import { generateBlackMarketDeck } from './black-market';
 import { Way } from '@/dominion/way';
 import { Ally } from '@/dominion/ally';
 import { Trait } from '@/dominion/trait';
@@ -122,16 +121,13 @@ export class Randomizer {
       Cards.getAllSupplyCards(Cards.getAllCardsFromSets(setsToUse)),
       [],
     );
-    const excludedCardIds = new Set([
-      ...getSupplyCardIds(supply),
-      ...randomizerOptions.excludeCardIds,
-    ]);
-    return selectBlackMarketCards(
+    return generateBlackMarketDeck(
+      supply,
       candidates,
-      excludedCardIds,
       options,
       randomizerOptions.cardWeights,
       randomizerOptions.excludeTypes,
+      randomizerOptions.excludeCardIds,
     );
   }
 

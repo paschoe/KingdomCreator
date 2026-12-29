@@ -15,6 +15,17 @@ export function getSupplyCardIds(supply: Supply): string[] {
   return cards.filter((card) => card !== null).map((card) => card!.id);
 }
 
+export const BLACK_MARKET_SHORT_ID = 'blackmarket';
+
+export function isBlackMarketCardId(cardId: string): boolean {
+  return cardId === BLACK_MARKET_SHORT_ID
+    || cardId.endsWith(`_${BLACK_MARKET_SHORT_ID}`);
+}
+
+export function hasBlackMarket(supply: Supply): boolean {
+  return getSupplyCardIds(supply).some(isBlackMarketCardId);
+}
+
 export function getKingdomSupplyCardIds(kingdom: Kingdom): string[] {
   return [
     ...getSupplyCardIds(kingdom.supply),

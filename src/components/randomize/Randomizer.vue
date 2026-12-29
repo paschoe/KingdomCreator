@@ -118,11 +118,7 @@ export default defineComponent({
         kingdom.value.prophecy ? [kingdom.value.prophecy] : [],
         kingdom.value.traits,
       ).map((card) => t(card.id)).join(', ');
-      const blackMarketCards = (kingdom.value.blackMarketCards ?? [])
-        .map((card) => t(card.id)).join(', ');
-      return blackMarketCards
-        ? `${kingdomCards}\n${t('Black market')}: ${blackMarketCards}`
-        : kingdomCards;
+      return kingdomCards;
     })
 
     const handleRandomize = () => {

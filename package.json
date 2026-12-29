@@ -14,6 +14,7 @@
     "dev": "echo 'Build translation files from xlsx, and run vite' && vite",
     "cbuild": "run-p type-check \"build {@}\" --",
     "preview": "vite preview",
+    "test": "bun test tests",
     "build": "vite build",
     "type-check": "vue-tsc --noEmit",
     "get-tsconfig": "tsc --showConfig",

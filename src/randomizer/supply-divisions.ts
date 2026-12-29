@@ -5,7 +5,7 @@ import type { SupplyDivision } from './supply-division';
 import type { SupplyDivider } from './supply-divider';
 import type { SupplyBan } from './supply-ban';
 import type { SupplyCorrection } from './supply-correction';
-import { selectRandom } from '@/utils/rand';
+import { selectWeightedRandom } from '@/utils/rand';
 
 export class SupplyDivisions {
   static getLockedAndSelectedCards(divisions: SupplyDivision[]): SupplyCard[] {
@@ -85,12 +85,15 @@ export class SupplyDivisions {
     return divisions;
   }
 
-  static fillDivisions(divisions: SupplyDivision[]): SupplyDivision[] {
+  static fillDivisions(
+    divisions: SupplyDivision[],
+    getWeight: (card: SupplyCard) => number = () => 100,
+  ): SupplyDivision[] {
     const results: SupplyDivision[] = [];
     
     for (let division of divisions) {
       while (!division.isFilled) {
-        const selectedCard = selectRandom(division.availableCards);
+        const selectedCard = selectWeightedRandom(division.availableCards, getWeight);
         division = division.createDivisionBySelectingCard(selectedCard!.id, division.availableCards);
       }
       results.push(division);

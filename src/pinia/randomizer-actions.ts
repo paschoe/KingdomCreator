@@ -19,6 +19,7 @@ import type { Ally } from "../dominion/ally";
 import type { Prophecy } from "../dominion/prophecy";
 import { useSettingsStore } from "./settings-store";
 import { useGoogleSyncStore } from "./google-sync-store";
+import { useHistoryStore } from "./history-store";
 
 export const MIN_SETS_FOR_PRIORITIZE_OPTION = 3;
 export const MIN_CARDS_FOR_DISTRIBUTE_COST = 24;
@@ -311,6 +312,7 @@ export function isPrioritizeSetAllowed(context: randomizerStoreState) {
 
 export function createRandomizerOptionsBuilder(context: randomizerStoreState) {
   const randomizerSettings = context.settings.randomizerSettings;
+  const historyStore = useHistoryStore();
   return new RandomizerOptionsBuilder()
       .setRequireActionProvider(randomizerSettings.requireActionProvider)
       .setRequireCardProvider(randomizerSettings.requireCardProvider)
@@ -325,7 +327,14 @@ export function createRandomizerOptionsBuilder(context: randomizerStoreState) {
       .setPrioritizeSet(
           isPrioritizeSetAllowed(context)
               ? randomizerSettings.prioritizeSet
-              : null);
+              : null)
+      .setCardWeights(historyStore.getCardWeights(randomizerSettings))
+      .setBlackMarketOptions({
+        cardCount: randomizerSettings.blackMarketCardCount,
+        onlySelectedSets: randomizerSettings.blackMarketOnlySelectedSets,
+        minCost: randomizerSettings.blackMarketMinCost,
+        maxCost: randomizerSettings.blackMarketMaxCost,
+      });
 }
 
 export function getCardsToExclude(context: randomizerStoreState) {

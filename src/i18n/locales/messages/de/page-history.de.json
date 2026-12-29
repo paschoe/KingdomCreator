@@ -1,1 +1,27 @@
-{}
+{
+  "Supplies": "Auslage",
+  "Addons": "Zusätze",
+  "gameHistory": "Spielverlauf",
+  "deleteAll": "Alle löschen",
+  "historyLoading": "Verlauf wird geladen…",
+  "noHistoryYet": "Noch keine Königreiche im Verlauf.",
+  "generateKingdom": "Königreich generieren",
+  "filterByCard": "Nach Karte filtern",
+  "cardNameExample": "Kartenname (z. B. Alchemist, Markt…)",
+  "filterByDate": "Nach Datum filtern",
+  "startDate": "Startdatum",
+  "to": "bis",
+  "endDate": "Enddatum",
+  "resetFilters": "Filter zurücksetzen",
+  "playAgain": "Erneut spielen",
+  "noMatchCriteria": "Keine Königreiche entsprechen den Filterkriterien.",
+  "unknownInvalidKingdom": "Unbekanntes oder ungültiges Königreich",
+  "confirmDeleteKingdom": "Möchtest du dieses Königreich wirklich aus dem Verlauf löschen?",
+  "confirmDeleteAllHistory": "Möchtest du wirklich den gesamten Verlauf löschen?",
+  "history_page_subtitle": "Spielarchiv und Übersicht",
+  "history_page_description": "Bewerte, filtere und lade lokal gespeicherte gespielte Königreiche erneut. Optional synchronisierst du den Verlauf mit Google Drive.",
+  "filterByRating": "Nach Bewertung filtern",
+  "ratingFilterTitle": "Mindestens {rating} Sterne",
+  "clearRatingFilter": "Bewertungsfilter entfernen",
+  "rating": "Bewertung: {rating} / 5"
+}

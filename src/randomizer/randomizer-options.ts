@@ -3,6 +3,8 @@ import type {CostType} from '@/dominion/cost-type';
 import {SetId} from '@/dominion/set-id';
 import { useSettingsStore } from '@/pinia/settings-store';
 import { RANDOMIZATION_CONSTRAINT_USE } from '@/settings/Settings-value';
+import { DEFAULT_BLACK_MARKET_OPTIONS } from './black-market';
+import type { BlackMarketOptions } from './black-market';
 
 export class RandomizerOptions {
   constructor(
@@ -26,7 +28,9 @@ export class RandomizerOptions {
     readonly obeliskCardId: string | null,
     readonly riverboatCardId: string | null,
     readonly approachingArmyCardId: string | null,
-    readonly useAlchemyRecommendation: boolean,) {
+    readonly useAlchemyRecommendation: boolean,
+    readonly blackMarketOptions: BlackMarketOptions = DEFAULT_BLACK_MARKET_OPTIONS,
+    readonly cardWeights: ReadonlyMap<string, number> = new Map(),) {
     this.excludeCardIds = initializeExcludedCardIds(setIds, excludeCardIds);
   }
 }
@@ -65,6 +69,8 @@ export class RandomizerOptionsBuilder {
   riverboatCardId: string | null = null;
   approachingArmyCardId: string | null = null;
   useAlchemyRecommendation = true;
+  blackMarketOptions: BlackMarketOptions = { ...DEFAULT_BLACK_MARKET_OPTIONS };
+  cardWeights: ReadonlyMap<string, number> = new Map();
 
   setSetIds(setIds: SetId[]) {
     this.setIds = setIds;
@@ -171,6 +177,16 @@ export class RandomizerOptionsBuilder {
     return this;
   }
 
+  setBlackMarketOptions(blackMarketOptions: BlackMarketOptions) {
+    this.blackMarketOptions = { ...blackMarketOptions };
+    return this;
+  }
+
+  setCardWeights(cardWeights: Record<string, number>) {
+    this.cardWeights = new Map(Object.entries(cardWeights));
+    return this;
+  }
+
   build() {
     return new RandomizerOptions(
         this.setIds,
@@ -193,6 +209,8 @@ export class RandomizerOptionsBuilder {
         this.obeliskCardId,
         this.riverboatCardId,
         this.approachingArmyCardId,
-        this.useAlchemyRecommendation);
+        this.useAlchemyRecommendation,
+        this.blackMarketOptions,
+        this.cardWeights);
   }
 }

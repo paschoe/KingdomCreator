@@ -27,6 +27,8 @@ import { SupplyDivisions } from './supply-divisions';
 import { TypeSupplyBan } from './type-supply-ban';
 import { TypeSupplyRequirement } from './type-supply-requirement';
 import { getRandomInt, getRandomInts, selectRandomN } from '@/utils/rand';
+import { selectBlackMarketCards } from './black-market';
+import { getSupplyCardIds } from '@/utils/kingdom-cards';
 import { Way } from '@/dominion/way';
 import { Ally } from '@/dominion/ally';
 import { Trait } from '@/dominion/trait';
@@ -79,7 +81,7 @@ export class Randomizer {
       new Kingdom(0, new Supply([], null, null, null, null, null, null, [], Replacements.empty()),
           [], [], [], [], [], null, null, [], new KingdomMetadata(false, false)));
     const metadata = this.getMetadata(randomizerOptions.setIds);
-    return new Kingdom(
+    const kingdom = new Kingdom(
       Date.now(),          /* id: number,  */
       adjustedSupplyCards, /* supply: Supply, */
       addons.events,       /* events: Event[], */
@@ -91,6 +93,46 @@ export class Randomizer {
       prophecy,            /* prophecy: Propehcy | null, */
       addons.traits,       /* Traits: Trait */
       metadata);           /* metadata: Metadata */
+    return this.withBlackMarket(kingdom, randomizerOptions);
+  }
+
+  static withBlackMarket(kingdom: Kingdom, randomizerOptions: RandomizerOptions): Kingdom {
+    return new Kingdom(
+      kingdom.id,
+      kingdom.supply,
+      kingdom.events,
+      kingdom.landmarks,
+      kingdom.projects,
+      kingdom.ways,
+      kingdom.boons,
+      kingdom.ally,
+      kingdom.prophecy,
+      kingdom.traits,
+      kingdom.metadata,
+      this.createBlackMarket(kingdom.supply, randomizerOptions),
+    );
+  }
+
+  static createBlackMarket(supply: Supply, randomizerOptions: RandomizerOptions): SupplyCard[] {
+    const options = randomizerOptions.blackMarketOptions;
+    const setsToUse = options.onlySelectedSets
+      ? Cards.filterSetsByAllowedSetIds(DominionSets.getAllSets(), randomizerOptions.setIds)
+      : DominionSets.getAllSets();
+    const candidates = this.removeDuplicateCards(
+      Cards.getAllSupplyCards(Cards.getAllCardsFromSets(setsToUse)),
+      [],
+    );
+    const excludedCardIds = new Set([
+      ...getSupplyCardIds(supply),
+      ...randomizerOptions.excludeCardIds,
+    ]);
+    return selectBlackMarketCards(
+      candidates,
+      excludedCardIds,
+      options,
+      randomizerOptions.cardWeights,
+      randomizerOptions.excludeTypes,
+    );
   }
 
   static storeSetToUse(sets : SetId []) {
@@ -164,7 +206,7 @@ export class Randomizer {
       this.removeDuplicateCards(
         allSupplyCards.filter(Cards.filterByIncludedSetIds(randomizerOptions.setIds)), []);
     console.info('[Randomizer - createSupply] Candidate cards after set filtering:', allSupplyCardsToUse.map(c => c.id));
-    let supplyBuilder = new SupplyBuilder(allSupplyCardsToUse);
+    let supplyBuilder = new SupplyBuilder(allSupplyCardsToUse, randomizerOptions.cardWeights);
     // Set the bane card, the ferryman card, the mouseway card , the riverboat card
     //if supplyed in the options and remove it from the pool of 
     // available cards.

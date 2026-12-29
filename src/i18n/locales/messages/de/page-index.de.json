@@ -23,5 +23,16 @@
   "ReplaceModal": "Ersetzen",
   "Randomize": "Randomisieren!",
   "Sort": "Sortieren",
-  "Ally": "Verbündete"
+  "Ally": "Verbündete",
+  "Played card weighting": "Gewichtung gespielter Karten",
+  "Use played card weighting": "Wiederauftreten gespielter Karten reduzieren",
+  "Played card weighting help": "Karten aus ausdrücklich als gespielt markierten Königreichen starten mit dem Anfangsgewicht und erholen sich nach jedem weiteren gespielten Spiel.",
+  "Initial weight": "Anfangsgewicht (%)",
+  "Weight increase per game": "Erhöhung pro Spiel (%)",
+  "Black market": "Schwarzmarkt",
+  "Black market card count": "Anzahl Karten (0 = aus)",
+  "Black market selected sets only": "Nur ausgewählte Sets verwenden",
+  "Minimum cost": "Minimale Kosten",
+  "Maximum cost": "Maximale Kosten (leer = unbegrenzt)",
+  "Black market settings help": "Bereits im Königreich enthaltene Karten sind ausgeschlossen. Die Kostengrenzen beziehen sich auf die Münzkosten."
 }

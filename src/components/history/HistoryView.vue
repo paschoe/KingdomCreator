@@ -11,11 +11,8 @@
       </button>
     </div>
 
-    <div v-if="!isSignedIn" class="history-message message--disconnected">
-      <p>{{ $t('googleDriveRequired') }}</p>
-    </div>
     <!-- Chargement de l'historique -->
-    <div v-else-if="historyIsLoading" class="empty-history">
+    <div v-if="historyIsLoading" class="empty-history">
       <p>{{ $t('historyLoading') }}</p>
     </div>
     <!-- Si l'historique est vide -->
@@ -120,7 +117,7 @@
                     @mouseenter="hoveredRatings[item.hash] = star"
                     @mouseleave="hoveredRatings[item.hash] = 0"
                     @click="setRating(item.hash, star)"
-                    :title="'Note : ' + star + ' / 5'"
+                    :title="$t('rating', { rating: star })"
                   />
                 </div>
               </div>
@@ -148,7 +145,6 @@ import { useI18n } from 'vue-i18n';
 
 import { useHistoryStore } from '@/pinia/history-store';
 import { useRandomizerStore } from '@/pinia/randomizer-store';
-import { useGoogleSyncStore } from '@/pinia/google-sync-store';
 
 import { deserializeKingdomFromHash } from '@/randomizer/kingdom-hash';
 import { serializeKingdom } from '@/randomizer/serializer';
@@ -165,7 +161,6 @@ export default defineComponent({
   },
   setup() {
     const historyStore = useHistoryStore();
-    const googleSyncStore = useGoogleSyncStore();
     const randomizerStore = useRandomizerStore();
     const route = useRoute();
     const router = useRouter();
@@ -177,7 +172,6 @@ export default defineComponent({
     const filterRating = ref(0);
     const hoveredFilterRating = ref(0);
 
-    const isSignedIn = computed(() => googleSyncStore.isSignedIn);
     const historyLength = computed(() => Object.keys(historyStore.playedKingdoms).length);
     const historyIsLoading = computed(() => historyStore.isLoading);
     
@@ -249,6 +243,9 @@ export default defineComponent({
           if (kingdom.supply?.approachingArmyCard) allCards.push(kingdom.supply.approachingArmyCard);
           if (kingdom.supply?.traitsSupply) {
             allCards.push(...kingdom.supply.traitsSupply);
+          }
+          if (kingdom.blackMarketCards) {
+            allCards.push(...kingdom.blackMarketCards);
           }
           if (kingdom.events) allCards.push(...kingdom.events);
           if (kingdom.landmarks) allCards.push(...kingdom.landmarks);
@@ -343,13 +340,13 @@ export default defineComponent({
     };
 
     const confirmDelete = (hash: string) => {
-      if (window.confirm(t("Voulez-vous vraiment supprimer ce royaume de l'historique ?"))) {
+      if (window.confirm(t('confirmDeleteKingdom'))) {
         historyStore.deleteKingdomFromHistory(hash);
       }
     };
 
     const confirmClearAll = () => {
-      if (window.confirm(t("Voulez-vous vraiment supprimer TOUT l'historique ?"))) {
+      if (window.confirm(t('confirmDeleteAllHistory'))) {
         historyStore.clearAllHistory();
       }
     };
@@ -365,7 +362,7 @@ export default defineComponent({
     const setRating = (hash: string, rating: number) => {
       const currentRating = getRating(hash);
       if (currentRating === rating) {
-        historyStore.setKingdomRating(hash, rating -1);
+        historyStore.setKingdomRating(hash, 0);
       } else {
         historyStore.setKingdomRating(hash, rating);
       }
@@ -377,7 +374,6 @@ export default defineComponent({
       sortedHistory,
       filteredHistory,
       historyIsLoading,
-      isSignedIn,
       filterCardName,
       filterStartDate,
       filterEndDate,

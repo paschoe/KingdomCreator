@@ -20,5 +20,9 @@
   "confirmDeleteKingdom": "Are you sure you want to delete this kingdom from the history?",
   "confirmDeleteAllHistory": "Are you sure you want to delete ALL history?",
   "history_page_subtitle": "Game archive & tracking",
-  "history_page_description": "Review your generation history to keep track of your games. Use filters to find specific configurations and launch them again in one click."
+  "history_page_description": "Review, rate and filter your locally saved played kingdoms, then launch them again in one click. Optionally synchronize with Google Drive.",
+  "filterByRating": "Filter by rating",
+  "ratingFilterTitle": "At least {rating} stars",
+  "clearRatingFilter": "Clear rating filter",
+  "rating": "Rating: {rating} / 5"
 }

@@ -39,6 +39,7 @@ export function generateKingdomHash(kingdom: Kingdom): string {
 
   // 5b. Extraction et tri des Boons
   const boonIds = kingdom.boons.map(b => b.id).sort().join(',');
+  const blackMarketIds = (kingdom.blackMarketCards ?? []).map(c => c.id).sort().join(',');
 
   // 6. Options de jeu (Metadata)
   const meta = `c:${kingdom.metadata.useColonies ? 1 : 0},s:${kingdom.metadata.useShelters ? 1 : 0}`;
@@ -51,6 +52,7 @@ export function generateKingdomHash(kingdom: Kingdom): string {
     `traitSupply:${traitSupplyIds}|` +
     `unique:${allyId},${prophecyId}|` +
     `boons:${boonIds}|` +
+    (blackMarketIds ? `blackMarket:${blackMarketIds}|` : '') +
     `meta:${meta}`;
 
   // 8. Encodage moderne en Base64 URL-Safe (Remplace unescape de manière sûre)
@@ -138,6 +140,10 @@ export function deserializeKingdomFromHash(hash: string): Kingdom {
   // --- Parse de la section BOONS ---
   const boonIds = sections['boons'] ? sections['boons'].split(',').filter(Boolean) : [];
   const boons = boonIds.map(id => DominionSets.getBoonById(id)).filter(Boolean);
+  const blackMarketIds = sections['blackMarket'] ? sections['blackMarket'].split(',').filter(Boolean) : [];
+  const blackMarketCards = blackMarketIds
+    .map(id => DominionSets.getCardById(id) as SupplyCard)
+    .filter((card): card is SupplyCard => card != null);
 
   // --- Parse de la section SPECIAL (Cartes liées typées SupplyCard) ---
   const specialParts = (sections['special'] || '').split(',');
@@ -181,6 +187,7 @@ export function deserializeKingdomFromHash(hash: string): Kingdom {
     ally,
     prophecy,
     traits,
-    metadata
+    metadata,
+    blackMarketCards
   );
 }

@@ -187,7 +187,6 @@ export const useGoogleSyncStore = defineStore('googleSyncStore', {
       this.accessToken = null;
       this.tokenExpirationTime = null;
       this.profile = null;
-      useHistoryStore().clearLocalHistory();
       this.lastMessage = 'Signed out from Google.';
     },
 

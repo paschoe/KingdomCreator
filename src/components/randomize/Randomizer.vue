@@ -4,6 +4,7 @@
     <div class="main">
       <KingdomNotValid />
       <SortableSupplyCards />
+      <BlackMarket />
       <Addons />
       <Boons />
       <AllyProphecySection />
@@ -32,7 +33,6 @@ import { useRandomizerStore } from '@/pinia/randomizer-store';
 import { useWindowStore } from '@/pinia/window-store';
 import { usei18nStore } from '@/pinia/i18n-store';
 import { useHistoryStore } from '@/pinia/history-store';
-import { useGoogleSyncStore } from '@/pinia/google-sync-store';
 import { deserializeKingdom, serializeKingdom } from '@/randomizer/serializer';
 import { generateKingdomHash } from '@/randomizer/kingdom-hash';
 import { EventTracker, EventType } from '@/analytics/follow-activity';
@@ -41,6 +41,7 @@ import { EventTracker, EventType } from '@/analytics/follow-activity';
 import Addons from './Addons.vue';
 import AllyProphecySection from './AllyProphecySection.vue';
 import Boons from './Boons.vue';
+import BlackMarket from './BlackMarket.vue';
 import Modifiers from './Modifiers.vue';
 import RandomizerSidebar from './RandomizerSidebar.vue';
 import SortableSupplyCards from './SortableSupplyCards.vue';
@@ -56,6 +57,7 @@ export default defineComponent({
     Addons,
     AllyProphecySection,
     Boons,
+    BlackMarket,
     CopyButton,
     FullScreenButton,
     Modifiers,
@@ -68,7 +70,6 @@ export default defineComponent({
     const windowStore = useWindowStore();
     const i18nStore = usei18nStore();
     const historyStore = useHistoryStore(); 
-    const googleSyncStore = useGoogleSyncStore();
     const { t } = useI18n();
     const route = useRoute();
     const router = useRouter();
@@ -107,18 +108,21 @@ export default defineComponent({
     watch(kingdom, onKingdomChanged)
 
     const supplyCardsCopyText = computed(() => {
-      return (
-        (kingdom.value.supply.supplyCards as Card[]).concat(
-          kingdom.value.events,
-          kingdom.value.landmarks,
-          kingdom.value.projects,
-          kingdom.value.ways,
-          kingdom.value.boons,
-          kingdom.value.ally ? [kingdom.value.ally] : [],
-          kingdom.value.prophecy ? [kingdom.value.prophecy] : [],
-          kingdom.value.traits,
-        ).map((card) => t(card.id)).join(', ')
-      )
+      const kingdomCards = (kingdom.value.supply.supplyCards as Card[]).concat(
+        kingdom.value.events,
+        kingdom.value.landmarks,
+        kingdom.value.projects,
+        kingdom.value.ways,
+        kingdom.value.boons,
+        kingdom.value.ally ? [kingdom.value.ally] : [],
+        kingdom.value.prophecy ? [kingdom.value.prophecy] : [],
+        kingdom.value.traits,
+      ).map((card) => t(card.id)).join(', ');
+      const blackMarketCards = (kingdom.value.blackMarketCards ?? [])
+        .map((card) => t(card.id)).join(', ');
+      return blackMarketCards
+        ? `${kingdomCards}\n${t('Black market')}: ${blackMarketCards}`
+        : kingdomCards;
     })
 
     const handleRandomize = () => {
@@ -126,9 +130,7 @@ export default defineComponent({
     }
 
     const handlePlayed = async () => {
-      if (googleSyncStore.isSignedIn) {
-        EventTracker.trackEvent(EventType.MARK_KINGDOM_PLAYED,kingdom.value);
-      }
+      EventTracker.trackEvent(EventType.MARK_KINGDOM_PLAYED,kingdom.value);
       if (historyStore.isKingdomAlreadyPlayed(kingdom.value)) return;
       isSaving.value = true;
       try {

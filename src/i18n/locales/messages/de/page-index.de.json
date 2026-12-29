@@ -34,5 +34,19 @@
   "Black market selected sets only": "Nur ausgewählte Sets verwenden",
   "Minimum cost": "Minimale Kosten",
   "Maximum cost": "Maximale Kosten (leer = unbegrenzt)",
-  "Black market settings help": "Bereits im Königreich enthaltene Karten sind ausgeschlossen. Die Kostengrenzen beziehen sich auf die Münzkosten."
+  "Black market settings help": "Der Stapel wird nur erstellt, wenn der Schwarzmarkt im Königreich enthalten ist. Bereits im Königreich enthaltene Karten sind ausgeschlossen. Die Kostengrenzen beziehen sich auf die Münzkosten.",
+  "Black market helper": "Schwarzmarkt-Helper",
+  "Black market rules": "Decke die obersten 3 Karten auf und spiele beliebig viele Schatzkarten. Du darfst eine aufgedeckte Karte kaufen. Lege die übrigen Karten in beliebiger Reihenfolge unten auf den Stapel. Der Stapel enthält verschiedene ungenutzte Königreichkarten.",
+  "Black market reveal": "Oberste 3 Karten aufdecken",
+  "Black market finish": "Zug beenden",
+  "Black market reset": "Helper zurücksetzen",
+  "Black market empty": "Der Schwarzmarkt-Stapel ist leer.",
+  "Black market cards left": "Karten übrig",
+  "Black market completed turns": "Beendete Züge",
+  "Black market buy": "Kaufen",
+  "Black market undo": "Rückgängig",
+  "Black market bottom order": "Reihenfolge unten (von oben nach unten)",
+  "Black market move up": "Nach oben",
+  "Black market move down": "Nach unten",
+  "Black market purchased": "Gekaufte Karten"
 }

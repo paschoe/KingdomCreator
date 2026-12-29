@@ -1,6 +1,8 @@
 import type { CardType } from '@/dominion/card-type';
 import type { SupplyCard } from '@/dominion/supply-card';
+import type { Supply } from './supply';
 import { selectWeightedRandomN } from '@/utils/rand';
+import { getSupplyCardIds, hasBlackMarket } from '@/utils/kingdom-cards';
 
 export interface BlackMarketOptions {
   cardCount: number;
@@ -15,6 +17,30 @@ export const DEFAULT_BLACK_MARKET_OPTIONS: BlackMarketOptions = {
   minCost: 0,
   maxCost: null,
 };
+
+export function generateBlackMarketDeck(
+  supply: Supply,
+  candidates: SupplyCard[],
+  options: BlackMarketOptions,
+  cardWeights: ReadonlyMap<string, number>,
+  excludedTypes: CardType[] = [],
+  additionalExcludedCardIds: string[] = [],
+): SupplyCard[] {
+  if (!hasBlackMarket(supply)) {
+    return [];
+  }
+  const excludedCardIds = new Set([
+    ...getSupplyCardIds(supply),
+    ...additionalExcludedCardIds,
+  ]);
+  return selectBlackMarketCards(
+    candidates,
+    excludedCardIds,
+    options,
+    cardWeights,
+    excludedTypes,
+  );
+}
 
 export function selectBlackMarketCards(
   candidates: SupplyCard[],

@@ -86,5 +86,19 @@
   "Black market selected sets only": "Only use selected sets",
   "Minimum cost": "Minimum cost",
   "Maximum cost": "Maximum cost (empty = unlimited)",
-  "Black market settings help": "Cards already in the kingdom are excluded. Cost limits use the card's treasure cost."
+  "Black market settings help": "The deck is created only when Black Market is in the kingdom. Cards already in the kingdom are excluded. Cost limits use the card's treasure cost.",
+  "Black market helper": "Black Market helper",
+  "Black market rules": "Reveal the top 3 cards and play any number of Treasures. You may buy one revealed card. Put the rest on the bottom in any order. The deck contains different unused Kingdom cards.",
+  "Black market reveal": "Reveal top 3",
+  "Black market finish": "Finish turn",
+  "Black market reset": "Reset helper",
+  "Black market empty": "The Black Market deck is empty.",
+  "Black market cards left": "Cards left",
+  "Black market completed turns": "Completed turns",
+  "Black market buy": "Buy",
+  "Black market undo": "Undo",
+  "Black market bottom order": "Return order (top to bottom)",
+  "Black market move up": "Move up",
+  "Black market move down": "Move down",
+  "Black market purchased": "Purchased cards"
 }

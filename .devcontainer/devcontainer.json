@@ -1,0 +1,29 @@
+{
+  "name": "Kingdom Creator (Node 24 + Bun)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "remoteUser": "node",
+  "features": {
+    "ghcr.io/devcontainers-extra/features/bun:1": {
+      "version": "1.4.0"
+    }
+  },
+  "postCreateCommand": "bun install --frozen-lockfile",
+  "forwardPorts": [5173, 4173],
+  "portsAttributes": {
+    "5173": {
+      "label": "Vite development server",
+      "onAutoForward": "silent"
+    },
+    "4173": {
+      "label": "Vite production preview",
+      "onAutoForward": "silent"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Vue.volar"
+      ]
+    }
+  }
+}

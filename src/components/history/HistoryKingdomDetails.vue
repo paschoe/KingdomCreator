@@ -32,6 +32,23 @@
         </div>
       </div>
 
+      <div class="section-container" v-if="groupedBlackMarket.length > 0">
+        <h3 class="section-title">{{ $t('Black market') }}</h3>
+        <div class="groups-container">
+          <div v-for="group in groupedBlackMarket" :key="group.setId" class="set-group-box">
+            <img :src="getSetIconUrl(group.setId)" class="set-icon" :alt="group.setId" :title="$t(group.setId)" />
+            <div class="cards-group">
+              <div v-for="card in group.items" :key="card.id" class="card-hover-container">
+                <span class="card-inline-name">{{ $t(card.id) }}</span>
+                <div class="card-preview-tooltip">
+                  <img :src="cardImageUrl(card.id)" :alt="card.id" class="preview-img" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Sections Addons (Events, Landmarks, etc., hors Boons) sur une seule ligne -->
       <div class="section-container" v-if="groupedAddons.length > 0">
         <h3 class="section-title">
@@ -181,6 +198,10 @@ export default defineComponent({
       }));
     });
 
+    const groupedBlackMarket = computed(() => {
+      return groupBySet(props.kingdom?.blackMarketCards ?? []);
+    });
+
     const getSetIconUrl = (setId: string) => {
       return `./img/Templates-set/${setId}-small.png`;
     };
@@ -225,6 +246,7 @@ export default defineComponent({
 
     return {
       groupedCards,
+      groupedBlackMarket,
       groupedAddons,
       groupedBoons,
       cardImageUrl,

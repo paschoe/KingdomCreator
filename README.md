@@ -61,6 +61,9 @@ New release
 ## Development  
 it uses vue 3, vite.js, Pinia, vue-i18n and node.js v24 or bun  
 
+##### Dev Container
+The included Dev Container provides Node.js 24 and Bun 1.4.0 and installs the project dependencies when it is created. In VS Code, open the repository and run **Dev Containers: Reopen in Container**. Afterwards, use `bun run dev` to start the development server or `bun run build` to build the static site.
+
 ##### Rendering
 This is a static site.
 https://www.dominionrandomizer.com : served through GitHub Pages and deployed at each commit. Check the `/docs` directory in **master** to see the source currently being served.

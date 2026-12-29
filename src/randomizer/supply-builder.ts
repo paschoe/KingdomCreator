@@ -7,7 +7,7 @@ import type {SupplyDivider} from './supply-divider';
 import {SupplyDivision} from './supply-division';
 import type {SupplyRequirement} from './supply-requirement';
 import {Supply, Replacements} from './supply';
-import {getRandomInt, selectRandom} from '@/utils/rand';
+import {selectWeightedRandom} from '@/utils/rand';
 import { SupplyDivisions } from './supply-divisions';
 import { YOUNG_WITCH_IDS, BANE_MIN_COST, BANE_MAX_COST } from '@/randomizer/special-need-cards';
 import { DRUID_ID, BOONS_NB_FROM_DRUID} from '@/randomizer/special-need-cards';
@@ -32,7 +32,10 @@ export class SupplyBuilder {
   private forceRiverboatCard: SupplyCard | null = null;
   private forceApproachingArmyCard : SupplyCard | null = null;
 
-  constructor(private readonly cards: SupplyCard[]) {
+  constructor(
+    private readonly cards: SupplyCard[],
+    private readonly cardWeights: ReadonlyMap<string, number> = new Map(),
+  ) {
   }
 
   addDivider(divider: SupplyDivider) {
@@ -91,7 +94,10 @@ export class SupplyBuilder {
     let divisions = this.createUnfilledDivisions(existingCards);
     divisions = this.applyRequirements(divisions);
     divisions = SupplyDivisions.applyCorrections(divisions, this.corrections);
-    divisions = SupplyDivisions.fillDivisions(divisions);
+    divisions = SupplyDivisions.fillDivisions(
+      divisions,
+      (card) => this.cardWeights.get(card.id) ?? 100,
+    );
 
     const baneCard = this.selectBaneCard(divisions) ?? null;
     const ferrymanCard = this.selectFerrymanCard(divisions) ?? null;
@@ -103,7 +109,7 @@ export class SupplyBuilder {
   }
 
   clone() {
-    const clone = new SupplyBuilder(this.cards);
+    const clone = new SupplyBuilder(this.cards, this.cardWeights);
     clone.dividers = this.dividers;
     clone.requirements = this.requirements;
     clone.bans = this.bans;
@@ -134,9 +140,8 @@ export class SupplyBuilder {
       const divisionIndex = segmentedRange.getRandomSegmentIndex();
       const cards = requirement.getSatisfyingCardsFromDivisions([divisions[divisionIndex] as SupplyDivision]);
       while (cards.length >0 ) {
-        const randomIndex = getRandomInt(0, cards.length);
-        const selectedCard = cards[randomIndex];
-        cards.splice(randomIndex, 1);
+        const selectedCard = this.selectRandomCard(cards);
+        cards.splice(cards.indexOf(selectedCard!), 1);
 
         // Check if the selected card is allowed by the corrections.
         if (this.allowLockedCard(divisions, selectedCard as SupplyCard)) {
@@ -220,7 +225,7 @@ export class SupplyBuilder {
         });
     if (!availableCards.length)
       throw new Error(`Unable to satisfy requirement: set BaneCard.`);
-    return selectRandom(availableCards);
+    return this.selectRandomCard(availableCards);
   }
 
   private requiresBaneCard(divisions: SupplyDivision[]) {
@@ -246,7 +251,7 @@ export class SupplyBuilder {
         });
     if (!availableCards.length)
       throw new Error(`Unable to satisfy requirement: set FerrymanCard.`);
-    return selectRandom(availableCards);
+    return this.selectRandomCard(availableCards);
   }
   
   private requiresFerrymanCard(divisions: SupplyDivision[]) {
@@ -300,7 +305,7 @@ export class SupplyBuilder {
         });
     if (!availableCards.length)
       throw new Error(`Unable to satisfy requirement: set RiverboatCard.`);
-    return selectRandom(availableCards);
+    return this.selectRandomCard(availableCards);
   }
   
   private requiresRiverboatCard(divisions: SupplyDivision[]) {
@@ -399,6 +404,10 @@ export class SupplyBuilder {
       }
     }
     return winningIndex;
+  }
+
+  private selectRandomCard(cards: SupplyCard[]): SupplyCard | undefined {
+    return selectWeightedRandom(cards, (card) => this.cardWeights.get(card.id) ?? 100);
   }
 
   private allowLockedCard(divisions: SupplyDivision[], card: SupplyCard): boolean {

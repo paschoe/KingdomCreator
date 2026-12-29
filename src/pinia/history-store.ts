@@ -1,139 +1,147 @@
 import { defineStore } from 'pinia';
-import { useGoogleSyncStore } from '@/pinia/google-sync-store';
 import { fetchHistoryFromGoogle, saveHistoryToGoogle } from '@/utils/google-sync';
 import type { Kingdom } from '@/randomizer/kingdom';
-import { decodeKingdomHash, generateKingdomHash } from '@/randomizer/kingdom-hash';
+import { deserializeKingdomFromHash, generateKingdomHash } from '@/randomizer/kingdom-hash';
+import { DominionSets } from '@/dominion/dominion-sets';
+import { getKingdomSupplyCardIds } from '@/utils/kingdom-cards';
+import {
+  getLastPlayedCardOrders,
+  getPlayedCardWeight,
+  mergePlayedKingdomHistories,
+  normalizePlayedKingdomHistory,
+} from '@/randomizer/played-card-weighting';
+import type {
+  PlayedCardWeightingSettings,
+  PlayedKingdomHistory,
+} from '@/randomizer/played-card-weighting';
 
 export const useHistoryStore = defineStore('historyStore', {
   state: () => ({
-    // Le dictionnaire : { "hash": timestamp | { timestamp, rating } }
-    playedKingdoms: {} as Record<string, number | { timestamp: number; rating?: number }>,
+    playedKingdoms: {} as PlayedKingdomHistory,
     isLoading: false,
     error: null as string | null,
   }),
 
+  persist: {
+    storage: localStorage,
+    pick: ['playedKingdoms'],
+  },
+
   actions: {
-    /**
-     * 📥 Charge l'historique depuis Google Drive (si connecté)
-     */
     async loadHistory() {
+      const { useGoogleSyncStore } = await import('@/pinia/google-sync-store');
       const googleSyncStore = useGoogleSyncStore();
       if (!googleSyncStore.isSignedIn) return;
       this.isLoading = true;
-      //('Loading history from Google Drive...', this.isLoading);
       this.error = null;
       try {
         const token = await googleSyncStore.getValidToken();
-        this.playedKingdoms = await fetchHistoryFromGoogle(token);
-        //console.log('History loaded from Google Drive:', this.playedKingdoms)
-        /*
-        console.log("--- 📂 HISTORIQUE TÉLÉCHARGÉ ET DÉCODÉ ---");
-        // On boucle sur toutes les clés (les hashs) du fichier récupéré
-        Object.keys(this.playedKingdoms).forEach((hash) => {
-          try {
-            const originalText = decodeKingdomHash(hash);
-            const dateJouee = new Date(this.playedKingdoms[hash]).toLocaleString();
-            
-            console.log(`[Joué le ${dateJouee}] -> ${originalText}`);
-          } catch (decodeError) {
-            console.error(`Impossible de décoder le hash ${hash}:`, decodeError);
-          }
-        });
-        console.log("-----------------------------------------");
-        */
-
-       } catch (err) {
+        const remoteHistory = await fetchHistoryFromGoogle(token);
+        this.playedKingdoms = mergePlayedKingdomHistories(this.playedKingdoms, remoteHistory);
+      } catch (err) {
         googleSyncStore.isDriveAccessVerified = false;
         this.error = err instanceof Error ? err.message : 'Failed to load history';
         console.error(err);
       } finally {
         this.isLoading = false;
       }
-            console.log('Loading history from Google Drive...finalized', this.isLoading);
     },
 
-    /**
-     * 💾 Ajoute un royaume à l'historique local ET le sauvegarde sur le Drive
-     */
     async addKingdomToHistory(kingdom: Kingdom) {
       const hash = generateKingdomHash(kingdom);
-      //console.log (`Adding kingdom to history with hash: ${hash}`);
-      // S'il est déjà présent, inutile de fatiguer le réseau ou de réécrire
-      if (this.playedKingdoms[hash]) {
-        //console.log(`Kingdom is already in history.`);
-        return;
-      }
-      // Ajout local immédiat (UI réactive)
-      this.playedKingdoms[hash] = Date.now();
-
-      // Sauvegarde distante si connecté
-      this.syncHistoryToCloud();  
-      const googleSyncStore = useGoogleSyncStore();
-
+      const previousEntry = this.playedKingdoms[hash];
+      const rating = typeof previousEntry === 'object' && previousEntry !== null
+        ? previousEntry.rating
+        : undefined;
+      const nextOrder = Object.values(this.playedKingdoms)
+        .reduce<number>((maximum, entry) => {
+          const order = typeof entry === 'object' && entry !== null ? entry.order ?? 0 : 0;
+          return Math.max(maximum, order);
+        }, 0) + 1;
+      this.playedKingdoms = normalizePlayedKingdomHistory({
+        ...this.playedKingdoms,
+        [hash]: {
+          timestamp: Date.now(),
+          order: nextOrder,
+          ...(rating !== undefined ? { rating } : {}),
+        },
+      });
+      await this.syncHistoryToCloud();
     },
 
-    /**
-     * 🔍 Vérifie instantanément en mémoire si un royaume a déjà été joué
-     */
     isKingdomAlreadyPlayed(kingdom: Kingdom): boolean {
       const hash = generateKingdomHash(kingdom);
       return !!this.playedKingdoms[hash];
     },
 
-    /**
-     * 🧹 Vide l'historique local (par exemple lors d'une déconnexion)
-     */
+    getCardWeights(settings: PlayedCardWeightingSettings): Record<string, number> {
+      const normalizedHistory = normalizePlayedKingdomHistory(this.playedKingdoms);
+      const lastPlayedOrders = getLastPlayedCardOrders(normalizedHistory, (hash) => {
+        try {
+          return getKingdomSupplyCardIds(deserializeKingdomFromHash(hash));
+        } catch {
+          return [];
+        }
+      });
+      const latestPlayedOrder = Object.values(normalizedHistory)
+        .reduce((maximum, entry) => Math.max(maximum, entry.order), 0);
+      const weights: Record<string, number> = {};
+      for (const set of DominionSets.getAllSets()) {
+        for (const card of set.supplyCards) {
+          weights[card.id] = getPlayedCardWeight(
+            card.id,
+            lastPlayedOrders,
+            latestPlayedOrder,
+            settings,
+          );
+        }
+      }
+      return weights;
+    },
+
     clearLocalHistory() {
       this.playedKingdoms = {};
     },
 
-    // À ajouter dans les actions de votre history-store.ts
     async deleteKingdomFromHistory(hash: string) {
-      //console.log(`Suppression du royaume avec le hash: ${hash}`);
-      
-      // 1. Suppression locale
-      if (this.playedKingdoms[hash]) {
-        delete this.playedKingdoms[hash];
-      }
-
-      // 2. Sauvegarde distante immédiate si connecté
+      const remainingHistory = { ...this.playedKingdoms };
+      delete remainingHistory[hash];
+      this.playedKingdoms = normalizePlayedKingdomHistory(remainingHistory);
       await this.syncHistoryToCloud();
     },
+
     async clearAllHistory() {
-      if (!confirm("Voulez-vous vraiment supprimer tout votre historique ? Cette action est irréversible.")) {
-        return;
-      }
       this.playedKingdoms = {};
       await this.syncHistoryToCloud();
     },
 
     async setKingdomRating(hash: string, rating: number) {
       const entry = this.playedKingdoms[hash];
-      let timestamp = Date.now();
-      if (typeof entry === 'object' && entry !== null) {
-        timestamp = entry.timestamp;
-      } else if (typeof entry === 'number') {
-        timestamp = entry;
-      }
-      this.playedKingdoms[hash] = { timestamp, rating };
+      if (entry === undefined) return;
+      const timestamp = typeof entry === 'number' ? entry : entry.timestamp;
+      const order = typeof entry === 'number' ? undefined : entry.order;
+      const normalizedRating = Math.min(5, Math.max(0, Math.round(rating)));
+      this.playedKingdoms[hash] = {
+        timestamp,
+        order,
+        ...(normalizedRating > 0 ? { rating: normalizedRating } : {}),
+      };
       await this.syncHistoryToCloud();
     },
 
-    // Note : centralisez votre logique de sauvegarde existante dans une petite fonction d'aide interne au store :
     async syncHistoryToCloud() {
+      const { useGoogleSyncStore } = await import('@/pinia/google-sync-store');
       const googleSyncStore = useGoogleSyncStore();
       if (googleSyncStore.isSignedIn) {
         try {
           const token = await googleSyncStore.getValidToken();
           await saveHistoryToGoogle(token, this.playedKingdoms);
-          //console.log('History saved to Google Drive successfully.');
         } catch (err) {
           googleSyncStore.isDriveAccessVerified = false;
           console.error('Failed to sync added kingdom to Google Drive:', err);
           alert('Failed to sync added kingdom to Google Drive');
-          // On peut choisir de lever une erreur ou de gérer un mode hors-ligne ici
         }
       }
-    }
+    },
   },
 });

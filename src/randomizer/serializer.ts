@@ -17,6 +17,9 @@ export function serializeKingdom(kingdom: Kingdom): {[index: string]: string} {
     ...serializeMetadata(kingdom.metadata),
     supply: serializeCards(kingdom.supply.supplyCards)
   };
+  if (kingdom.blackMarketCards?.length) {
+    result.blackMarket = serializeCards(kingdom.blackMarketCards);
+  }
   if (kingdom.supply.baneCard) {
     result.bane = serializeCards([kingdom.supply.baneCard]);
   } 
@@ -147,6 +150,7 @@ export function deserializeKingdom(serializedKingdom: any, selectedSets: string[
     return null;
   }
 
+  const blackMarketIds = parseCommaSeparatedValues(serializedKingdom.blackMarket) || [];
   const baneIds = parseCommaSeparatedValues(serializedKingdom.bane) || [];
   const ferrymanIds = parseCommaSeparatedValues(serializedKingdom.ferryman) || [];
   const riverboatIds = parseCommaSeparatedValues(serializedKingdom.riverboat) || [];
@@ -162,6 +166,7 @@ export function deserializeKingdom(serializedKingdom: any, selectedSets: string[
   const traitIds = parseCommaSeparatedValues(serializedKingdom.traits) || [];
   
   const supplyCards = findByIds(supplyIds, DominionSets.getSupplyCardById, "", selectedSets).slice(0, NUM_CARDS_IN_KINGDOM());
+  const blackMarketCards = findByIds(blackMarketIds, DominionSets.getSupplyCardById, "", selectedSets);
   let baneCard: SupplyCard | null = null;
   if (baneIds.length) {
      baneCard = findByIds(baneIds, DominionSets.getSupplyCardById, "", selectedSets)[0] || null;
@@ -221,7 +226,8 @@ export function deserializeKingdom(serializedKingdom: any, selectedSets: string[
                allies[0] || null,                         /* ally: Ally | null */
                prophecies[0] || null,                     /* prophecy: Prophecy| null */
                traits,                                    /* traits: Trait[] */
-       deserializeMetadata(serializedKingdom)
+       deserializeMetadata(serializedKingdom),
+       blackMarketCards
   );
 }
 

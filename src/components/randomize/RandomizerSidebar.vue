@@ -2,11 +2,10 @@
   <div class="sidebar">
 <div v-if="!isCondensed" class="sidebar-actions-container">
       <a class="standard-button standard-button--is-primary randomize-button"
-         :class="{ 'button--half-width': googleSyncStore.isSignedIn }"
          @click="handleRandomize">
         {{ $t(randomizeButtonText) }}
       </a>
-      <a v-if="googleSyncStore.isSignedIn" 
+      <a
          class="standard-button standard-button--is-primary played-button"
          :class="{ 'played-button--alreadyPlayed': playedButtonHasStatus }"
          @click="handlePlayed">
@@ -121,6 +120,7 @@
           </select>
         </div>
       </div>
+      <RandomizerAdvancedSettings />
       <div class="sidebar-content-title">{{ $t("Sort") }}</div>
       <div class="option" v-for="sortOption in sortOptions" :key="sortOption.value">
         <label class="checkbox">
@@ -132,12 +132,11 @@
     </div>
           <div v-if="isCondensed" class="sidebar-actions-container mobile-actions">
         <a class="standard-button standard-button--is-primary standard-button--large randomize-button"
-           :class="{ 'button--half-width': googleSyncStore.isSignedIn }"
-           @click="handleRandomize">
+             @click="handleRandomize">
           {{ $t(randomizeButtonText) }}
         </a>
         <!-- Bouton "Joué" Mobile -->
-        <a v-if="googleSyncStore.isSignedIn" 
+        <a
            class="standard-button standard-button--is-primary standard-button--large played-button"
            :class="{ 'played-button--alreadyPlayed': playedButtonHasStatus }"
            @click="handlePlayed">
@@ -163,17 +162,18 @@ import { useWindowStore } from '@/pinia/window-store';
 import { useRandomizerStore } from '@/pinia/randomizer-store';
 import { useSetsStore } from '@/pinia/sets-store';
 import { useSettingsStore } from '@/pinia/settings-store';
-import { useGoogleSyncStore } from '@/pinia/google-sync-store';
 
 import type { SettingsParams } from '@/settings/settings';
 import { SortOption } from '@/settings/settings';
 import type { RandomizerSettingsParams, RandomizerSettingsParamsBoolean } from '@/settings/randomizer-settings';
 
 /* import Components */
+import RandomizerAdvancedSettings from './RandomizerAdvancedSettings.vue';
 
 export default defineComponent({
   name: "RandomizerSidebar",
   components: {
+    RandomizerAdvancedSettings,
   },
   emits: ['randomize', 'played'], 
   props: {
@@ -189,7 +189,6 @@ export default defineComponent({
     const setsStore = useSetsStore();
     const windowStore = useWindowStore();
     const settingsStore = useSettingsStore();
-    const googleSyncStore = useGoogleSyncStore();
 
     const isCondensed = computed(() => { return windowStore.isCondensed });
     const isDistributeCostAllowed = computed(() => { return randomizerStore.isDistributeCostAllowed });
@@ -427,7 +426,6 @@ export default defineComponent({
     return {
       randomizeButtonText,
       playedButtonHasStatus,
-      googleSyncStore,
       handleRandomize,
       handlePlayed,
       handleSetOrderTypeChange,
@@ -481,11 +479,6 @@ export default defineComponent({
 .randomize-button {
   flex: 1;
   text-align: center;
-}
-
-/* Si l'utilisateur est connecté, les boutons se partagent équitablement l'espace */
-.button--half-width {
-  flex: 1 1 70%;
 }
 
 /* Style personnalisé pour le bouton de validation vert */

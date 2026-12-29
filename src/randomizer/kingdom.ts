@@ -6,6 +6,7 @@ import type { Way } from '@/dominion/way';
 import type { Ally } from '@/dominion/ally';
 import type { Trait } from '@/dominion/trait';
 import type { Prophecy } from '@/dominion/prophecy';
+import type { SupplyCard } from '@/dominion/supply-card';
 import { Supply } from '@/randomizer/supply';
 import { YOUNG_WITCH_IDS, FERRYMAN_IDS, OBELISK_LANDMARK_ID, MOUSE_WAY_ID, RIVERBOAT_IDS, APPROACHINGARMY_ID } from './special-need-cards';
 import { DominionSets } from '@/dominion/dominion-sets';
@@ -24,7 +25,8 @@ export class Kingdom {
     readonly ally: Ally | null,
     readonly prophecy: Prophecy | null,
     readonly traits: Trait[],
-    readonly metadata: Metadata) {
+    readonly metadata: Metadata,
+    readonly blackMarketCards: SupplyCard[] = []) {
   }
 
   static empty() {

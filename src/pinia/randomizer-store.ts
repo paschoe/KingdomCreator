@@ -6,7 +6,6 @@ import { loadSettings, saveSettings } from '@/settings/settings-manager';
 import { Selection } from './selection';
 import type { SelectionParams } from './selection';
 import { CardType } from '@/dominion/card-type';
-import { RandomizerOptionsBuilder } from '@/randomizer/randomizer-options';
 import { Cards } from '@/utils/cards';
 import { Kingdom } from '@/randomizer/kingdom';
 import { Supply } from '@/randomizer/supply';
@@ -153,6 +152,14 @@ export const useRandomizerStore = defineStore(
   actions: {
     UPDATE_KINGDOM(kingdom: Kingdom, source = 'edit') {
      //console.log(new Date().toLocaleTimeString(), "UPDATE_KINGDOM + KINGDOM_ACTIVITY", kingdom)
+      if (['random', 'randomize_partial', 'shared_url_partial'].includes(source)) {
+        const options = rA.createRandomizerOptionsBuilder(this)
+          .setSetIds(rA.getSelectedSetIds(this))
+          .setExcludeCardIds(rA.getCardsToExclude(this))
+          .setExcludeTypes(rA.getExcludeTypes(this))
+          .build();
+        kingdom = Randomizer.withBlackMarket(kingdom, options);
+      }
       this.kingdom = kingdom;
       if (source !== 'no_url') {
         EventTracker.trackEvent(EventType.UPDATE_KINGDOM, kingdom);
@@ -523,7 +530,7 @@ export const useRandomizerStore = defineStore(
         }
       }
 
-      const optionsBuilder = new RandomizerOptionsBuilder()
+      const optionsBuilder = rA.createRandomizerOptionsBuilder(this)
         .setSetIds(setIds)
         .setIncludeCardIds(Cards.extractIds(rA.getUnselectedSupplyCards(this)))
         .setExcludeCardIds(Cards.extractIds(rA.getSelectedSupplyCards(this)))
@@ -606,7 +613,7 @@ export const useRandomizerStore = defineStore(
       const unselectedCards = rA.getUnselectedSupplyCards(this).filter(c => c.id !== this.specifyingReplacementSupplyCard.id);
       const includeCardIds = Cards.extractIds(unselectedCards).concat(selectedCard.id);
 
-      const options = new RandomizerOptionsBuilder()
+      const options = rA.createRandomizerOptionsBuilder(this)
         .setSetIds(rA.getSelectedSetIds(this))
         .setIncludeCardIds(includeCardIds)
         .setExcludeCardIds([])

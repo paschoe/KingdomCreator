@@ -75,5 +75,16 @@
   "Choose Card": "Choose Card",
   "Search card...": "Search card...",
   "No matching cards": "No matching cards",
-  "ChooseCardExplanation": "Or click on a card to instantly replace it in the Kingdom."
+  "ChooseCardExplanation": "Or click on a card to instantly replace it in the Kingdom.",
+  "Played card weighting": "Played card weighting",
+  "Use played card weighting": "Reduce replay probability",
+  "Played card weighting help": "Cards from kingdoms explicitly marked as played start with the initial weight and recover after each subsequent played game.",
+  "Initial weight": "Initial weight (%)",
+  "Weight increase per game": "Increase per game (%)",
+  "Black market": "Black market",
+  "Black market card count": "Number of cards (0 = off)",
+  "Black market selected sets only": "Only use selected sets",
+  "Minimum cost": "Minimum cost",
+  "Maximum cost": "Maximum cost (empty = unlimited)",
+  "Black market settings help": "Cards already in the kingdom are excluded. Cost limits use the card's treasure cost."
 }

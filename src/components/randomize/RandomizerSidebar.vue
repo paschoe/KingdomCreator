@@ -81,12 +81,6 @@
             <span>{{ $t("Require Reaction") }}</span>
           </label>
         </div>
-        <div class="suboption">
-          <label class="checkbox" :class="{ disable: !allowAttacks }" :title="$t('requireAttack')">
-            <input id="requireAttack" type="checkbox" v-model="requireAttack" :disabled="!allowAttacks">
-            <span>{{ $t("Require Attack") }}</span>
-          </label>
-        </div>
       </div>
       <div class="option">
         <label class="checkbox" :title="$t('requireTrashing')">
@@ -120,7 +114,7 @@
           </select>
         </div>
       </div>
-      <RandomizerAdvancedSettings />
+      <RandomizerKingdomLimits />
       <div class="sidebar-content-title">{{ $t("Sort") }}</div>
       <div class="option" v-for="sortOption in sortOptions" :key="sortOption.value">
         <label class="checkbox">
@@ -168,12 +162,12 @@ import { SortOption } from '@/settings/settings';
 import type { RandomizerSettingsParams, RandomizerSettingsParamsBoolean } from '@/settings/randomizer-settings';
 
 /* import Components */
-import RandomizerAdvancedSettings from './RandomizerAdvancedSettings.vue';
+import RandomizerKingdomLimits from './RandomizerKingdomLimits.vue';
 
 export default defineComponent({
   name: "RandomizerSidebar",
   components: {
-    RandomizerAdvancedSettings,
+    RandomizerKingdomLimits,
   },
   emits: ['randomize', 'played'], 
   props: {
@@ -331,7 +325,6 @@ export default defineComponent({
       }
     });
     const requireReaction = createComputedSettingsObject('requireReaction');
-    const requireAttack = createComputedSettingsObject('requireAttack');
     const requireTrashing = createComputedSettingsObject('requireTrashing');
     const distributeCost = createComputedSettingsObject('distributeCost');
 
@@ -438,7 +431,6 @@ export default defineComponent({
       requireBuyProvider,
       requireCardProvider,
       requireReaction,
-      requireAttack,
       requireTrashing,
       allowAttacks,
       prioritizeSet,

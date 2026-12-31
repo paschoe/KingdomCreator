@@ -3,6 +3,7 @@
     <div class="content main settings">
       <DeskSizeSettings />
       <OwnedExpansionsSettings />
+      <RandomizerSettings />
       <RandomizeConstraintsSettings />
       <GoogleSyncSettings />
     </div>
@@ -19,6 +20,7 @@ import Page, { MenuItemType } from '@/components/Page.vue';
 import DeskSizeSettings from '@/components/settings/Settings-DeskSizeSettings.vue';
 import RandomizeConstraintsSettings from '@/components/settings/Settings-RandomizeConstraintsSettings.vue';
 import OwnedExpansionsSettings from '@/components/settings/Settings-OwnedExpansionsSettings.vue';
+import RandomizerSettings from '@/components/settings/Settings-RandomizerSettings.vue';
 import GoogleSyncSettings from '@/components/settings/Settings-GoogleSync.vue';
 
 import useBase from './base';
@@ -28,6 +30,7 @@ export default defineComponent({
   components: {
     Page,
     OwnedExpansionsSettings,
+    RandomizerSettings,
     RandomizeConstraintsSettings,
     DeskSizeSettings,
     GoogleSyncSettings,

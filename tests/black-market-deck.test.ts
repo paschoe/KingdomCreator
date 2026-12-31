@@ -2,10 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import { SupplyCard } from '../src/dominion/supply-card';
 import { Cost } from '../src/dominion/cost';
 import { SetId } from '../src/dominion/set-id';
+import type { Supply } from '../src/randomizer/supply';
 
-(globalThis as any).window = { DominionSets: {} };
-
-const { Replacements, Supply } = await import('../src/randomizer/supply');
 const { generateBlackMarketDeck } = await import('../src/randomizer/black-market');
 const { BlackMarketDeck } = await import('../src/randomizer/black-market-deck');
 
@@ -21,17 +19,16 @@ function card(id: string, cost = 3) {
 }
 
 function supply(cards: SupplyCard[], baneCard: SupplyCard | null = null) {
-  return new Supply(
-    cards,
+  return {
+    supplyCards: cards,
     baneCard,
-    null,
-    null,
-    null,
-    null,
-    null,
-    [],
-    Replacements.empty(),
-  );
+    ferrymanCard: null,
+    obeliskCard: null,
+    mouseWay: null,
+    riverboatCard: null,
+    approachingArmyCard: null,
+    traitsSupply: [],
+  } as Supply;
 }
 
 function ids(cards: SupplyCard[]) {

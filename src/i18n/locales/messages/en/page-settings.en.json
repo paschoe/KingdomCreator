@@ -15,5 +15,7 @@
   "cards_removed": "card removed|card removed|cards removed",
   "ShortDeskSize": "Choose the number of kingdoms Cards and addons Cards",
   "ShortOwnedSets": "Reduce the extension display to only the extensions you own",
-  "HowDoesItWorksDeskSize": "HowDoesItWorks"
+  "HowDoesItWorksDeskSize": "HowDoesItWorks",
+  "Randomizer settings": "Randomizer settings",
+  "settings_subtitle_randomizer": "Advanced defaults for kingdom generation."
 }

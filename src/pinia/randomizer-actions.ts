@@ -329,6 +329,8 @@ export function createRandomizerOptionsBuilder(context: randomizerStoreState) {
               ? randomizerSettings.prioritizeSet
               : null)
       .setCardWeights(historyStore.getCardWeights(randomizerSettings))
+      .setMaxSetsPerKingdom(randomizerSettings.maxSetsPerKingdom)
+      .setMaxPromoCardsPerKingdom(randomizerSettings.maxPromoCardsPerKingdom)
       .setBlackMarketOptions({
         cardCount: randomizerSettings.blackMarketCardCount,
         onlySelectedSets: randomizerSettings.blackMarketOnlySelectedSets,

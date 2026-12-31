@@ -105,6 +105,8 @@ describe('randomizer settings', () => {
     expect(settings.blackMarketOnlySelectedSets).toBeTrue();
     expect(settings.blackMarketMinCost).toBe(0);
     expect(settings.blackMarketMaxCost).toBeNull();
+    expect(settings.maxSetsPerKingdom).toBe(3);
+    expect(settings.maxPromoCardsPerKingdom).toBe(1);
   });
 
   it('updates settings and keeps the cost range valid', () => {
@@ -115,6 +117,8 @@ describe('randomizer settings', () => {
       blackMarketOnlySelectedSets: false,
       blackMarketMinCost: 3,
       blackMarketMaxCost: 6,
+      maxSetsPerKingdom: 4,
+      maxPromoCardsPerKingdom: 2,
     });
     expect(settings.playedCardInitialWeight).toBe(10);
     expect(settings.playedCardWeightIncrement).toBe(10);
@@ -122,6 +126,8 @@ describe('randomizer settings', () => {
     expect(settings.blackMarketOnlySelectedSets).toBeFalse();
     expect(settings.blackMarketMinCost).toBe(3);
     expect(settings.blackMarketMaxCost).toBe(6);
+    expect(settings.maxSetsPerKingdom).toBe(4);
+    expect(settings.maxPromoCardsPerKingdom).toBe(2);
     expect(settings.withParams({ blackMarketMinCost: 8 }).blackMarketMaxCost).toBe(8);
     expect(settings.withParams({ blackMarketMaxCost: null }).blackMarketMaxCost).toBeNull();
   });

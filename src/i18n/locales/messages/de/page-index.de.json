@@ -48,5 +48,9 @@
   "Black market bottom order": "Reihenfolge unten (von oben nach unten)",
   "Black market move up": "Nach oben",
   "Black market move down": "Nach unten",
-  "Black market purchased": "Gekaufte Karten"
+  "Black market purchased": "Gekaufte Karten",
+  "Kingdom limits": "Königreich-Limits",
+  "Maximum sets per kingdom": "Maximale Erweiterungen pro Königreich (0 = unbegrenzt)",
+  "Maximum promo cards per kingdom": "Maximale Promo-Karten pro Königreich",
+  "Kingdom limits help": "Pro Königreich werden höchstens so viele Nicht-Promo-Erweiterungen einschließlich Basisset verwendet. Promo-Karten werden separat begrenzt. 0 Erweiterungen = unbegrenzt; 0 Promo-Karten = keine Promo-Karten."
 }

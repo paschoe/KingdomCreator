@@ -44,13 +44,15 @@
           class="black-market-card"
           :class="{ 'black-market-card--selected': selectedCardId === card.id }"
         >
-          <div>
-            <strong>{{ $t(card.id) }}</strong>
-            <small>{{ $t(card.setId) }} · {{ $t('Cost') }} {{ card.cost.treasure }}</small>
+          <div class="black-market-card-image">
+            <StaticCardWithSet :card="card" />
           </div>
-          <button type="button" @click="togglePurchase(card.id)">
-            {{ selectedCardId === card.id ? $t('Black market undo') : $t('Black market buy') }}
-          </button>
+          <div class="black-market-card-details">
+            <small>{{ $t('Cost') }} {{ card.cost.treasure }}</small>
+            <button type="button" @click="togglePurchase(card.id)">
+              {{ selectedCardId === card.id ? $t('Black market undo') : $t('Black market buy') }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -97,9 +99,11 @@ import type { SupplyCard } from '@/dominion/supply-card';
 import { useRandomizerStore } from '@/pinia/randomizer-store';
 import { BlackMarketDeck } from '@/randomizer/black-market-deck';
 import { hasBlackMarket } from '@/utils/kingdom-cards';
+import StaticCardWithSet from '@/components/StaticCardWithSet.vue';
 
 export default defineComponent({
   name: 'BlackMarket',
+  components: { StaticCardWithSet },
   setup() {
     const randomizerStore = useRandomizerStore();
     const deck = ref<BlackMarketDeck>(new BlackMarketDeck([]));
@@ -250,16 +254,20 @@ export default defineComponent({
 
 .black-market-revealed {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
 }
 
 .black-market-card {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px;
+  width: 100%;
+  max-width: 260px;
+  justify-self: center;
+  padding: 8px;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   background: #fff;
@@ -270,9 +278,22 @@ export default defineComponent({
   background: #e6f4f9;
 }
 
-.black-market-card small {
-  display: block;
-  margin-top: 3px;
+.black-market-card-image {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 159.8%;
+}
+
+.black-market-card-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.black-market-card-details small {
   color: #666;
 }
 

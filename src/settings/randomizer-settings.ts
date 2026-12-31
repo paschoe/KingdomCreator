@@ -1,5 +1,9 @@
 import { DominionSets } from '@/dominion/dominion-sets';
 import type { SetId } from '@/dominion/set-id';
+import {
+  DEFAULT_MAX_SETS_PER_KINGDOM,
+  DEFAULT_MAX_PROMO_CARDS_PER_KINGDOM,
+} from '@/randomizer/kingdom-limits';
 
 export interface RandomizerSettingsParams {
   requireActionProvider?: boolean;
@@ -19,6 +23,8 @@ export interface RandomizerSettingsParams {
   blackMarketOnlySelectedSets?: boolean;
   blackMarketMinCost?: number;
   blackMarketMaxCost?: number | null;
+  maxSetsPerKingdom?: number;
+  maxPromoCardsPerKingdom?: number;
 }
 
 export interface RandomizerSettingsParamsBoolean {
@@ -72,7 +78,9 @@ export class RandomizerSettings implements RandomizerSettingsParams {
       readonly blackMarketCardCount: number,
       readonly blackMarketOnlySelectedSets: boolean,
       readonly blackMarketMinCost: number,
-      readonly blackMarketMaxCost: number | null) {
+      readonly blackMarketMaxCost: number | null,
+      readonly maxSetsPerKingdom: number,
+      readonly maxPromoCardsPerKingdom: number) {
   }
 
   withParams(params: RandomizerSettingsParams) {
@@ -101,7 +109,9 @@ export class RandomizerSettings implements RandomizerSettingsParams {
         nonNegativeInteger(params.blackMarketCardCount !== undefined ? params.blackMarketCardCount : this.blackMarketCardCount, this.blackMarketCardCount),
         params.blackMarketOnlySelectedSets !== undefined ? params.blackMarketOnlySelectedSets : this.blackMarketOnlySelectedSets,
         blackMarketMinCost,
-        blackMarketMaxCost);
+        blackMarketMaxCost,
+        nonNegativeInteger(params.maxSetsPerKingdom !== undefined ? params.maxSetsPerKingdom : this.maxSetsPerKingdom, this.maxSetsPerKingdom),
+        nonNegativeInteger(params.maxPromoCardsPerKingdom !== undefined ? params.maxPromoCardsPerKingdom : this.maxPromoCardsPerKingdom, this.maxPromoCardsPerKingdom));
   }
 
   static createFromObject(data: any) {
@@ -123,6 +133,8 @@ export class RandomizerSettings implements RandomizerSettingsParams {
         nonNegativeInteger(data.blackMarketCardCount, 20),
         data.blackMarketOnlySelectedSets != null ? !!data.blackMarketOnlySelectedSets : true,
         blackMarketMinCost,
-        maxCostOrNull(data.blackMarketMaxCost, blackMarketMinCost));
+        maxCostOrNull(data.blackMarketMaxCost, blackMarketMinCost),
+        nonNegativeInteger(data.maxSetsPerKingdom, DEFAULT_MAX_SETS_PER_KINGDOM),
+        nonNegativeInteger(data.maxPromoCardsPerKingdom, DEFAULT_MAX_PROMO_CARDS_PER_KINGDOM));
   }
 }
